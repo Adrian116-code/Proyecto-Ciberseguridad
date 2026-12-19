@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+
+# Secretos generados en la primera ejecución (NUNCA subir)
+*.key
+src/flask_secret.key
+src/autenticador/master_hash.key
+src/autenticador/secret.key
+
+# Bóveda con archivos cifrados de usuarios
+src/boveda_archivos/
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

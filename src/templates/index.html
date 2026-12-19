@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureFiles | Bóveda Criptográfica AES-256</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <h1 class="brand">
+        Proyecto Python CiberSeguridad
+    </h1> <br/>
+
+    <div class="container">
+        <div class="header">
+            <div class="brand">
+                <h1>SecureFiles</h1>
+                <span>AES-256-GCM</span>
+            </div>
+            <button type="button" class="btn-info-toggle" onclick="toggleTechDrawer()">Arquitectura</button>
+        </div>
+
+        <div id="techDrawer" class="tech-drawer">
+            <strong>Especificaciones Criptográficas del Sistema:</strong>
+            <ul>
+                <li><strong>Control de Acceso:</strong> Hash unidireccional <code>PBKDF2-HMAC-SHA256</code> con sal
+                    aleatoria de 16 bytes.</li>
+                <li><strong>Derivación de Clave:</strong> <code>Scrypt</code> (N=16384, r=8, p=1) para resistencia
+                    contra fuerza bruta por GPU.</li>
+                <li><strong>Cifrado Autenticado:</strong> <code>AES-256-GCM</code> con nonce de 96 bits y cabecera
+                    mágica <code>SEG1</code>.</li>
+            </ul>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% if not autenticado %}
+        {% if not configurada %}
+        <h2 class="section-title">Configuración de Clave Maestra</h2>
+        <p class="section-desc">
+            Define la contraseña que protegerá el acceso a la bóveda. Se almacenará únicamente su hash seguro.
+        </p>
+        <form action="{{ url_for('configurar_clave') }}" method="POST" onsubmit="return validarRegistro()">
+            <div class="form-group">
+                <label for="pass_nueva">Nueva clave maestra (mín. 6 caracteres):</label>
+                <div class="input-wrapper">
+                    <input type="password" id="pass_nueva" name="password" minlength="6" required autofocus
+                        oninput="evaluarFortaleza(this.value, 'meter-reg', 'label-reg')">
+                    <button type="button" class="toggle-pass" onclick="togglePassword('pass_nueva', this)">Ver</button>
+                </div>
+                <div class="strength-meter">
+                    <div id="meter-reg" class="strength-fill"></div>
+                </div>
+                <div class="strength-label"><span>Seguridad:</span><span id="label-reg">Sin ingresar</span></div>
+            </div>
+
+            <div class="form-group">
+                <label for="pass_confirmar">Confirmar clave maestra:</label>
+                <div class="input-wrapper">
+                    <input type="password" id="pass_confirmar" name="confirmar" minlength="6" required
+                        oninput="verificarCoincidencia()">
+                    <button type="button" class="toggle-pass"
+                        onclick="togglePassword('pass_confirmar', this)">Ver</button>
+                </div>
+                <div id="match-msg" class="match-msg"></div>
+            </div>
+
+            <button type="submit" class="btn-primary">Registrar Hash y Acceder</button>
+        </form>
+        {% else %}
+        <h2 class="section-title">Acceso Restringido</h2>
+        <p class="section-desc">
+            Ingresa tu clave maestra para validar tu identidad contra el hash almacenado.
+        </p>
+        <form action="{{ url_for('verificar') }}" method="POST">
+            <div class="form-group">
+                <label for="password">Clave maestra:</label>
+                <div class="input-wrapper">
+                    <input type="password" id="password" name="password" placeholder="••••••••" required autofocus>
+                    <button type="button" class="toggle-pass" onclick="togglePassword('password', this)">Ver</button>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">Desbloquear Sistema</button>
+        </form>
+        {% endif %}
+        {% else %}
+        <div class="tabs">
+            <button type="button" class="tab-btn active" onclick="switchTab('cifrar', this)">Cifrar Documento</button>
+            <button type="button" class="tab-btn" onclick="switchTab('descifrar', this)">Descifrar (.enc)</button>
+        </div>
+
+        <!-- PANEL CIFRAR -->
+        <div id="panel-cifrar" class="tab-panel active">
+            <form action="{{ url_for('cifrar') }}" method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>1. Selecciona o arrastra el archivo original:</label>
+                    <div class="drop-zone" id="drop-cifrar">
+                        <input type="file" id="archivo_cifrar" name="archivo" required
+                            onchange="actualizarArchivo(this, 'badge-cifrar')">
+                        <span class="drop-icon">&#128196;</span>
+                        <div class="drop-text">Haz clic o arrastra un archivo aquí</div>
+                        <div class="drop-sub">Cualquier formato • Límite máximo: 25 MB</div>
+                        <div id="badge-cifrar" class="file-badge"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="pass_cifrar">2. Define una contraseña de cifrado:</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="pass_cifrar" name="password" minlength="4"
+                            placeholder="Clave única para este archivo" required
+                            oninput="evaluarFortaleza(this.value, 'meter-enc', 'label-enc')">
+                        <button type="button" class="toggle-pass"
+                            onclick="togglePassword('pass_cifrar', this)">Ver</button>
+                    </div>
+                    <div class="strength-meter">
+                        <div id="meter-enc" class="strength-fill"></div>
+                    </div>
+                    <div class="strength-label"><span>Nivel de protección:</span><span id="label-enc">Sin
+                            ingresar</span></div>
+                </div>
+
+                <button type="submit" class="btn-primary">Cifrar Documento (.enc)</button>
+            </form>
+        </div>
+
+        <!-- PANEL DESCIFRAR -->
+        <div id="panel-descifrar" class="tab-panel">
+            {% if archivos_boveda %}
+            <form action="{{ url_for('descifrar') }}" method="POST">
+                <div class="form-group">
+                    <label for="archivo_boveda">1. Selecciona el archivo cifrado de la bóveda ({{ archivos_boveda|length
+                        }} disponibles):</label>
+                    <div class="input-wrapper">
+                        <select id="archivo_boveda" name="archivo_boveda" required
+                            style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #334155; background-color: #0f172a; color: #f8fafc; font-size: 0.95rem;">
+                            <option value="" disabled selected>-- Elige un documento (.enc) --</option>
+                            {% for archivo in archivos_boveda %}
+                            <option value="{{ archivo }}">&#128274; {{ archivo }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="pass_descifrar">2. Contraseña de descifrado:</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="pass_descifrar" name="password"
+                            placeholder="Ingresa la contraseña original" required>
+                        <button type="button" class="toggle-pass"
+                            onclick="togglePassword('pass_descifrar', this)">Ver</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Verificar Integridad y Descargar</button>
+            </form>
+            {% else %}
+            <p class="section-desc" style="text-align: center; padding: 1.5rem 0;">
+                La bóveda está vacía. Ve a la pestaña <strong>Cifrar Documento</strong> para almacenar un archivo
+                primero.
+            </p>
+            {% endif %}
+        </div>
+
+        <div class="footer-actions">
+            <span class="status-dot">Sesión activa autenticada</span>
+            <form action="{{ url_for('salir') }}" method="GET" class="logout-form">
+                <button type="submit" class="btn-logout">Bloquear / Salir</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function toggleTechDrawer() {
+            document.getElementById('techDrawer').classList.toggle('open');
+        }
+
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('panel-' + tabName).classList.add('active');
+        }
+
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'Ocultar';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'Ver';
+            }
+        }
+
+        function actualizarArchivo(input, badgeId) {
+            const badge = document.getElementById(badgeId);
+            if (input.files && input.files.length > 0) {
+                const file = input.files[0];
+                const sizeKB = (file.size / 1024).toFixed(1);
+                const sizeText = sizeKB > 1024 ? (sizeKB / 1024).toFixed(2) + ' MB' : sizeKB + ' KB';
+                badge.textContent = `Archivo listo: ${file.name} (${sizeText})`;
+                badge.style.display = 'inline-block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('dragover', () => zone.classList.add('dragover'));
+            zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+            zone.addEventListener('drop', () => zone.classList.remove('dragover'));
+        });
+
+        function evaluarFortaleza(pass, meterId, labelId) {
+            const meter = document.getElementById(meterId);
+            const label = document.getElementById(labelId);
+            if (!pass) {
+                meter.style.width = '0%';
+                label.textContent = 'Sin ingresar';
+                return;
+            }
+            let score = 0;
+            if (pass.length >= 6) score += 25;
+            if (pass.length >= 10) score += 25;
+            if (/[A-Z]/.test(pass) && /[a-z]/.test(pass)) score += 25;
+            if (/\d/.test(pass) || /[^A-Za-z0-9]/.test(pass)) score += 25;
+
+            meter.style.width = score + '%';
+            if (score <= 25) {
+                meter.style.backgroundColor = '#ef4444';
+                label.textContent = 'Débil';
+            } else if (score <= 50) {
+                meter.style.backgroundColor = '#f59e0b';
+                label.textContent = 'Media';
+            } else if (score <= 75) {
+                meter.style.backgroundColor = '#0ea5e9';
+                label.textContent = 'Fuerte';
+            } else {
+                meter.style.backgroundColor = '#10b981';
+                label.textContent = 'Muy Fuerte';
+            }
+        }
+
+        function verificarCoincidencia() {
+            const p1 = document.getElementById('pass_nueva').value;
+            const p2 = document.getElementById('pass_confirmar').value;
+            const msg = document.getElementById('match-msg');
+            if (!p2) { msg.textContent = ''; return true; }
+            if (p1 === p2) {
+                msg.style.color = '#10b981';
+                msg.textContent = 'Las contraseñas coinciden.';
+                return true;
+            } else {
+                msg.style.color = '#ef4444';
+                msg.textContent = 'Las contraseñas no coinciden.';
+                return false;
+            }
+        }
+
+        function validarRegistro() {
+            return verificarCoincidencia();
+        }
+    </script>
+
+</body>
+
+</html>
