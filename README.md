@@ -1,26 +1,13 @@
-# 🔐 Sistema web de autenticación y cifrado de archivos en un laboratorio virtual
+# Sistema web de autenticación y cifrado de archivos en un laboratorio virtual
 
 Proyecto final del curso **Seguridad Informática** (2026).
 Aplicación web **SecureFiles**, en **Python + Flask**, que se ejecuta dentro de un laboratorio virtual con VirtualBox. Protege el acceso con una **clave maestra** (hash PBKDF2-SHA256) y guarda los archivos en una **bóveda cifrada con AES-256-GCM**. El proyecto incluye además pruebas de conectividad y exposición del servicio entre equipos.
 
-> ⚠️ **Aviso:** este proyecto es académico y se ejecuta en un entorno virtual controlado. Sus resultados **no constituyen una certificación de seguridad** para entornos de producción.
+> **Aviso:** este proyecto es académico y se ejecuta en un entorno virtual controlado. Sus resultados **no constituyen una certificación de seguridad** para entornos de producción.
 
 ---
 
-## 👥 Equipo
-
-| Integrante |
-| --- |
-| De la Puente Huamaní, Adrian Jesús |
-| Llanos Parraguez, Carlos Eduardo |
-| Malasquez Aquino, Diego Ruebn |
-| Tenorio Sánchez, Maruizio Sebastián |
-
-**Docente:** Charles Dumar Camasca
-
----
-
-## 🎯 Objetivos
+## Objetivos
 
 **General:** implementar y evaluar, en un laboratorio virtual, un sistema web de autenticación y cifrado de archivos, verificando la comunicación entre equipos y la exposición del servicio mediante herramientas de pruebas de seguridad.
 
@@ -34,7 +21,7 @@ Aplicación web **SecureFiles**, en **Python + Flask**, que se ejecuta dentro de
 
 ---
 
-## 🔒 Funcionalidades
+## Funcionalidades
 
 - **Autenticación:** clave maestra creada en el primer uso (mínimo 6 caracteres), almacenada solo como hash PBKDF2-SHA256 con salt. Las operaciones con archivos exigen sesión autenticada.
 - **Cifrado:** cada archivo se cifra con **AES-256-GCM**; la clave se deriva con **Scrypt** a partir de una contraseña propia del archivo, con salt y nonce aleatorios.
@@ -45,7 +32,7 @@ Aplicación web **SecureFiles**, en **Python + Flask**, que se ejecuta dentro de
 
 Detalle técnico en [`docs/IMPLEMENTACION.md`](docs/IMPLEMENTACION.md).
 
-## 🗺️ Arquitectura del laboratorio
+## Arquitectura del laboratorio
 
 | Equipo | Sistema | IP | Rol |
 | --- | --- | --- | --- |
@@ -65,7 +52,7 @@ Más detalle en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
 ---
 
-## 🧰 Tecnologías
+## Tecnologías
 
 - Oracle VirtualBox
 - Kali Linux
@@ -77,7 +64,7 @@ Más detalle en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
 ---
 
-## 📁 Estructura del repositorio
+## Estructura del repositorio
 
 ```
 .
@@ -103,11 +90,11 @@ Más detalle en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
 ---
 
-## 🚀 Ejecución rápida (Windows 1)
+## Ejecución rápida (Windows 1)
 
 ```powershell
-git clone https://github.com/<usuario>/seguridad-auth-cifrado-lab.git
-cd seguridad-auth-cifrado-lab
+git clone https://github.com/Adrian116-code/Proyecto-Ciberseguridad
+cd Proyecto-Ciberseguridad-main
 
 python -m venv venv
 venv\Scripts\activate
@@ -116,7 +103,7 @@ pip install -r requirements.txt
 python src\app.py
 ```
 
-> ℹ️ `src/app.py` está configurado con `host='192.168.10.10'` (la IP de Windows 1 en el laboratorio), por lo que **debe ejecutarse en ese equipo** y permitir el puerto TCP 5000 en el firewall. Para correrlo en otra máquina, cambia el host en la última línea (por ejemplo a `127.0.0.1` o `0.0.0.0`). Desde Windows 2 se accede en:
+> `src/app.py` está configurado con `host='192.168.10.10'` (la IP de Windows 1 en el laboratorio), por lo que **debe ejecutarse en ese equipo** y permitir el puerto TCP 5000 en el firewall. Para correrlo en otra máquina, cambia el host en la última línea (por ejemplo a `127.0.0.1` o `0.0.0.0`). Desde Windows 2 se accede en:
 
 ```
 http://192.168.10.10:5000
@@ -126,7 +113,7 @@ Guía completa en [`docs/INSTALACION.md`](docs/INSTALACION.md).
 
 ---
 
-## ✅ Estado del proyecto
+## Estado del proyecto
 
 | Prueba | Resultado | Evidencia |
 | --- | --- | --- |
@@ -140,7 +127,7 @@ Las auditorías con Kali Linux (reconocimiento de servicios, análisis de vulner
 
 ---
 
-## 🔧 Mejoras propuestas
+## Mejoras propuestas
 
 - Restringir el acceso al puerto TCP 5000 solo a los equipos necesarios.
 - Evitar credenciales predeterminadas y aplicar políticas de contraseñas.
@@ -154,7 +141,7 @@ Ver [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md).
 
 ---
 
-## 📚 Referencias
+## Referencias
 
 - Kali Linux. *Kali Linux documentation*. https://www.kali.org/docs/
 - Nmap Project. *Nmap reference guide*. https://nmap.org/book/man.html
@@ -164,6 +151,6 @@ Ver [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md).
 
 ---
 
-## 📄 Licencia
+## Licencia
 
 Proyecto académico. Distribuido bajo licencia MIT (ver [`LICENSE`](LICENSE)).
