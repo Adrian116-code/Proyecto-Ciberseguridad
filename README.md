@@ -93,7 +93,7 @@ Más detalle en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 ## Ejecución rápida (Windows 1)
 
 ```powershell
-git clone https://github.com/<usuario>/seguridad-auth-cifrado-lab.git
+git clone https://github.com/Adrian116-code/Proyecto-Ciberseguridad
 cd seguridad-auth-cifrado-lab
 
 python -m venv venv
