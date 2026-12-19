@@ -7,19 +7,6 @@ Aplicación web **SecureFiles**, en **Python + Flask**, que se ejecuta dentro de
 
 ---
 
-## Equipo
-
-| Integrante |
-| --- |
-| De la Puente Huamaní, Adrian Jesús |
-| Llanos Parraguez, Carlos Eduardo |
-| Malasquez Aquino, Diego Ruebn |
-| Tenorio Sánchez, Maruizio Sebastián |
-
-**Docente:** Charles Dumar Camasca
-
----
-
 ## Objetivos
 
 **General:** implementar y evaluar, en un laboratorio virtual, un sistema web de autenticación y cifrado de archivos, verificando la comunicación entre equipos y la exposición del servicio mediante herramientas de pruebas de seguridad.
