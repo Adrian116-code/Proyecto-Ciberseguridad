@@ -94,7 +94,7 @@ Más detalle en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
 ```powershell
 git clone https://github.com/Adrian116-code/Proyecto-Ciberseguridad
-cd seguridad-auth-cifrado-lab
+cd Proyecto-Ciberseguridad-main
 
 python -m venv venv
 venv\Scripts\activate
